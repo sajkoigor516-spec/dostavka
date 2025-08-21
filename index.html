@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#16a34a" />
+  <title>Доставка по России — быстро, бережно и честно</title>
+  <style>
+    :root{
+      --bg:#f6fbf7; --paper:#ffffff; --text:#0b1020; --sub:#58707d;
+      --accent:#16a34a; --accent-2:#22c55e; --accent-3:#86efac;
+      --line:#e6efea; --radius:18px; --shadow:0 10px 40px rgba(4,120,87,.10);
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--text);
+      font:400 16px/1.6 system-ui,-apple-system,Inter,Segoe UI,Roboto,Arial;
+      background:
+        radial-gradient(1000px 600px at -10% -10%, rgba(22,163,74,.12), transparent 55%),
+        radial-gradient(900px 560px at 110% 0%, rgba(134,239,172,.25), transparent 60%),
+        var(--bg);
+    }
+    .container{width:min(1100px,92vw); margin-inline:auto}
+    a{color:var(--accent); text-decoration:none} a:hover{text-decoration:underline}
+
+    /* header */
+    header{
+      position:sticky; top:0; z-index:20;
+      background:rgba(255,255,255,.7); backdrop-filter:saturate(160%) blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{display:flex; justify-content:space-between; align-items:center; padding:14px 0}
+    .brand{display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.2px}
+    .brand .mark{width:34px;height:34px;border-radius:12px;
+      background:conic-gradient(from 180deg, var(--accent), var(--accent-2));
+      box-shadow:0 6px 20px rgba(34,197,94,.35)}
+    .cta{display:flex; gap:8px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:.6em;
+      padding:.8em 1.1em; border-radius:12px; border:1px solid var(--line);
+      background:#fff; color:var(--text); font-weight:700; transition:transform .12s, box-shadow .12s
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 4px 18px rgba(2,8,23,.06)}
+    .btn.primary{background:linear-gradient(180deg, rgba(22,163,74,.18), rgba(22,163,74,.10)); border-color:#bfe8cf}
+
+    /* hero */
+    .hero{padding:clamp(48px,8vw,100px) 0}
+    .hero-wrap{display:grid; grid-template-columns:1.1fr .9fr; gap:min(5vw,40px); align-items:center}
+    @media (max-width:900px){ .hero-wrap{grid-template-columns:1fr; gap:24px} }
+    h1{margin:0 0 8px; font-size:clamp(28px,5vw,54px); line-height:1.1; letter-spacing:.2px}
+    .lead{margin:0 0 16px; color:var(--sub)}
+    .card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:min(5vw,28px); box-shadow:var(--shadow)}
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+    .badge{font-size:13px; padding:.45rem .7rem; border-radius:999px; border:1px solid var(--line); background:#fff}
+
+    /* consent block with terminal log */
+    .consent .meta{color:var(--sub); font-size:14px}
+    .terminal{
+      font-family:ui-monospace,Menlo,Consolas,monospace;
+      background:#f7fbf8; border:1px solid var(--line);
+      border-radius:14px; padding:12px 14px; max-height:280px; overflow:auto;
+    }
+    .line{white-space:pre-wrap; word-break:break-word}
+    .line::before{content:"$ "; color:#16a34a; opacity:.9}
+
+    /* section + footer */
+    .section{padding:clamp(34px,6vw,80px) 0}
+    .grid{display:grid; gap:14px; grid-template-columns:repeat(3,1fr)}
+    @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+    footer{padding:40px 0 60px; color:var(--sub); font-size:14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><div class="mark" aria-hidden="true"></div><span>Служба доставки</span></div>
+      <nav class="cta" aria-label="Навигация">
+        <a class="btn" href="#features">Преимущества</a>
+        <!-- Кнопки «Как это работает» нет -->
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-wrap">
+        <div class="card">
+          <h1>Доставка по всей России — спокойно и&nbsp;в срок</h1>
+          <p class="lead">Экспресс-направления от 24 часов. Бережная упаковка, страхование, прозрачный трекинг.</p>
+          <div class="badges">
+            <span class="badge">11 часовых поясов</span>
+            <span class="badge">ПВЗ + курьер</span>
+            <span class="badge">Эко-упаковка</span>
+          </div>
+        </div>
+
+        <div class="card consent">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <b style="display:block">Согласие на обработку</b>
+              <div class="meta" id="hint">Нажмите — запустим защищённый обмен.</div>
+            </div>
+          </div>
+
+          <div style="margin:12px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <button id="start" class="btn primary" type="button">Дать согласие</button>
+            <span id="state" class="consent meta" aria-live="polite"></span>
+          </div>
+
+          <!-- ХАК-ЛОГ: показываем после старта -->
+          <div id="log" class="terminal" role="log" aria-live="polite" style="display:none"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section container">
+      <h2 style="margin:0 0 12px">Почему с нами комфортно</h2>
+      <div class="grid">
+        <div class="card">🕒 <b>Сроки от 24 часов</b><br><span class="consent meta">по ключевым маршрутам</span></div>
+        <div class="card">🚪 <b>От двери до двери</b><br><span class="consent meta">заберём и доставим в удобное время</span></div>
+        <div class="card">🛡️ <b>Страхование и трекинг</b><br><span class="consent meta">прозрачность и бережное отношение</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>© <span id="y"></span> Служба доставки</div>
+      <div></div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear()
+
+    // helpers
+    const sleep=(ms)=>new Promise(r=>setTimeout(r,ms))
+    const rndHex=len=>{try{const u=new Uint8Array(len/2);crypto.getRandomValues(u);return[...u].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}catch{return Array(len/2).fill(0).map(()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join('').toUpperCase()}}
+    const b64url=buf=>{let s=String.fromCharCode(...buf);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+    const token=()=>{try{const u=new Uint8Array(24);crypto.getRandomValues(u);return'glz_'+b64url(u)}catch{return'glz_'+rndHex(32)}}
+    function fnv1a(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=(h+((h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24)))>>>0}return h>>>0}
+    const randomB64url=n=>{const u=new Uint8Array(n);(crypto.getRandomValues?crypto.getRandomValues(u):u).forEach((_,i)=>u[i]=Math.floor(Math.random()*256));return b64url(u)}
+    function mobileSnapshot(){
+      const ua=navigator.userAgent, isAndroid=/Android/i.test(ua), isIOS=/iPhone|iPad|iPod/i.test(ua)
+      const os=isAndroid?'Android':isIOS?'iOS':(navigator.platform||'other')
+      let model=''; if(isAndroid){const m=ua.match(/Android [\d.]+;\s*([^;\)]+)/i); model=m?m[1].trim():'Android Device'}
+      else if(isIOS){const m=ua.match(/\((iPhone|iPad|iPod).*?\)/i); model=m?m[1]:'Apple Device'} else {model=(navigator.vendor||'Device')}
+      const dpr=window.devicePixelRatio||1, touch=navigator.maxTouchPoints||('ontouchstart'in window?1:0)
+      const vp=`${window.innerWidth}x${window.innerHeight}`, orient=(screen.orientation&&screen.orientation.type)?screen.orientation.type:(window.innerWidth>window.innerHeight?'landscape':'portrait')
+      const lang=navigator.language, langs=(navigator.languages||[]).join(','), tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
+      const mem=navigator.deviceMemory?navigator.deviceMemory+'GB':'n/a', cores=navigator.hardwareConcurrency||'n/a'
+      const conn=(navigator.connection&&(navigator.connection.effectiveType||navigator.connection.type))||'n/a'
+      const down=navigator.connection&&navigator.connection.downlink?navigator.connection.downlink+'Mbps':''
+      return {ua,os,model,dpr,touch,vp,orient,lang,langs,tz,mem,cores,conn,down}
+    }
+
+    // UI
+    const $start=document.getElementById('start')
+    const $state=document.getElementById('state')
+    const $log=document.getElementById('log')
+    function line(t){const d=document.createElement('div');d.className='line';d.textContent=t; $log.appendChild(d); $log.scrollTop=$log.scrollHeight}
+
+    async function runConsent(){
+      $start.disabled = true
+      $state.textContent = 'инициализация…'
+      $log.style.display = 'block'
+      if(navigator.vibrate) try{navigator.vibrate(8)}catch{}
+
+      const snap=mobileSnapshot()
+      const session=rndHex(8), nonce=rndHex(16), ts=new Date().toISOString()
+      const fp=fnv1a(snap.ua+snap.vp+snap.tz+snap.lang+snap.os+snap.model).toString(16).padStart(8,'0').toUpperCase()
+      const auth=token()
+
+      const ecdh_client=rndHex(64), ecdh_server=rndHex(64), shared=rndHex(64), hkdf=rndHex(32)
+      const jwt_h=btoa('{"alg":"HS256","typ":"JWT"}').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+      const jwt_p=btoa(JSON.stringify({sub:session,iat:Date.now()/1000|0,exp:(Date.now()/1000|0)+600,fp})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+      const jwt_s=randomB64url(32), jwt=`${jwt_h}.${jwt_p}.${jwt_s}`
+
+      const payload={session,nonce,fingerprint:fp,scope:["personal_data","delivery"],
+        device:{os:snap.os,model:snap.model,dpr:snap.dpr,touch:snap.touch,vp:snap.vp,orient:snap.orient},
+        net:{type:snap.conn,downlink:snap.down||undefined}, locale:{lang:snap.lang,langs:snap.langs,tz:snap.tz}}
+
+      const lines=[
+        '> mobile-handshake…',
+        `> os=${snap.os}; model=${snap.model}; vp=${snap.vp}; dpr=${snap.dpr}; touch=${snap.touch}`,
+        `> net=${snap.conn}${snap.down?`, downlink=${snap.down}`:''}; mem=${snap.mem}; cores=${snap.cores}`,
+        '> ecdh.generateKeyPair(client)… ok',
+        `client.pub: ${ecdh_client}`,
+        '> fetch(server.pub)… ok',
+        `server.pub: ${ecdh_server}`,
+        '> ecdh.deriveBits… ok',
+        `shared: ${shared}`,
+        '> hkdf.extract/expand… ok',
+        `key: ${hkdf}`,
+        '> compose.jwt… ok',
+        `jwt: ${jwt}`,
+        `token: ${auth}`,
+        'POST https://gosuslugi.ru/api/v3/consent',
+        `headers: Authorization: Bearer ${auth}`,
+        `payload: ${JSON.stringify(payload)}`,
+        'tls: pinning [OK], hsts [OK]',
+        'status: 200 OK — канал зафиксирован • сессия подтверждена'
+      ]
+      for(const t of lines){ await sleep(110+Math.random()*130); line(t) }
+
+      $state.textContent = 'сессия подтверждена ✅'
+
+      // ➜ редирект на белый handoff с интерстишлом (он у тебя уже добавлен)
+      const url=new URL('handoff.html', location.href)
+      url.searchParams.set('session', session)
+      url.searchParams.set('fp', fp)
+      url.searchParams.set('token', auth)
+      url.searchParams.set('ts', ts)
+      setTimeout(()=> location.assign(url.toString()), 600)
+    }
+    document.getElementById('start').addEventListener('click', runConsent)
+  </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0ea5a1" />
+  <title>Передача данных — gosuslugi.ru API</title>
+  <style>
+    :root{
+      --bg:#fff; --text:#0b1020; --sub:#475569; --ok:#16a34a;
+      --accent:#0ea5a1; --accent2:#64ffda; --border:#e2e8f0;
+      --radius:20px; --shadow:0 10px 44px rgba(2,8,23,.06);
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; color:var(--text);
+      background:
+        radial-gradient(900px 600px at 15% -10%, rgba(16,184,181,.10), transparent 55%),
+        radial-gradient(700px 400px at 85% 0%, rgba(100,255,218,.08), transparent 60%), #fff;
+      font:400 16px/1.6 system-ui,-apple-system,Inter,Segoe UI,Roboto,Arial;
+    }
+    .wrap{min-height:100%; display:grid; place-items:center; padding:24px}
+    .card{
+      width:min(820px,94vw); background:#fff; border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow);
+      padding:clamp(20px,5vw,42px);
+      transition: filter .4s ease;
+    }
+    .head{display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom:6px}
+    .title{display:flex; gap:14px; align-items:center}
+    .mark{width:38px; height:38px; border-radius:12px; flex:0 0 auto;
+      background:conic-gradient(from 180deg, var(--accent), var(--accent2));
+      box-shadow:0 10px 30px rgba(14,165,155,.35);
+    }
+    h1{margin:0; font-size:clamp(22px,3.2vw,32px); letter-spacing:.2px}
+    .sub{margin:4px 0 18px; color:var(--sub)}
+    .chip{font-size:12px; padding:.35rem .6rem; border-radius:999px; border:1px solid var(--border); background:#f8fafc; color:#0b1020}
+    .chip.ok{border-color:rgba(22,163,74,.25); background:#ecfdf5; color:var(--ok)}
+
+    .bar{height:8px; border-radius:999px; background:#eef2f6; overflow:hidden; margin:6px 0 18px}
+    .bar > span{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .5s ease}
+
+    .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px}
+    .st{display:flex; gap:10px; align-items:center; border:1px dashed var(--border); border-radius:14px; padding:10px 12px; background:#fbfdff}
+    .dot{width:22px; height:22px; border-radius:999px; display:grid; place-items:center; font-size:12px; font-weight:700; color:#0b1020; background:#eaf3f6}
+    .st.active .dot{background:#d6f4f1}
+    .st.done .dot{background:#ecfdf5; color:#16a34a}
+    .st span{font-size:14px}
+
+    .grid{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+    @media (max-width:640px){ .grid{grid-template-columns:1fr} }
+    .box{border:1px dashed var(--border); border-radius:14px; padding:14px 16px; background:#fbfdff}
+    .lbl{font-size:12px; letter-spacing:.3px; text-transform:uppercase; color:#64748b}
+    code{font-family:ui-monospace,Menlo,Consolas,monospace; background:#f1f5f9; color:#0b1020; padding:.14rem .4rem; border-radius:8px}
+    .endpoint{margin-top:14px; color:#64748b; font-size:14px}
+
+    /* --- interstitial overlay (переход на внешний ресурс) --- */
+    .overlay{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+      background: radial-gradient(1200px 700px at 50% -10%, rgba(14,165,155,.18), transparent 45%), #fff;
+      color:#0b1020; z-index:1000;
+      animation: fadeIn .35s ease forwards;
+    }
+    .overlay .box{
+      background:#ffffff; border:1px solid var(--border); border-radius:16px; padding:18px 22px;
+      box-shadow:0 10px 40px rgba(2,8,23,.10); text-align:center; max-width:92vw;
+    }
+    .spinner{width:40px;height:40px;border-radius:999px;border:3px solid #e6eef7;border-top-color:var(--accent);margin:0 auto 10px;animation:rot 1s linear infinite}
+    @keyframes rot{to{transform:rotate(360deg)}}
+    @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+    .muted{color:#64748b}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" role="region" aria-label="Экран подтверждения интеграции" id="card">
+      <header class="head">
+        <div class="title">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <h1>Передача данных через gosuslugi.ru API</h1>
+            <p class="sub">Завершение операции и фиксация защищённого канала.</p>
+          </div>
+        </div>
+        <span id="chip" class="chip">идёт подтверждение…</span>
+      </header>
+
+      <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+
+      <div class="steps" id="steps">
+        <div class="st active"><div class="dot">1</div><span>Подготовка</span></div>
+        <div class="st"><div class="dot">2</div><span>Подпись JWT</span></div>
+        <div class="st"><div class="dot">3</div><span>POST /consent</span></div>
+        <div class="st"><div class="dot">4</div><span>Подтверждение</span></div>
+      </div>
+
+      <div class="grid" aria-live="polite">
+        <div class="box"><div class="lbl">Сессия</div><div><code id="sid">—</code></div></div>
+        <div class="box"><div class="lbl">Отпечаток</div><div><code id="fp">—</code></div></div>
+        <div class="box"><div class="lbl">Токен</div><div style="overflow:auto"><code id="tok">—</code></div></div>
+        <div class="box"><div class="lbl">Метка времени</div><div><code id="ts">—</code></div></div>
+      </div>
+
+      <p class="endpoint">Эндпоинт: https://gosuslugi.ru/api/v3/consent</p>
+    </section>
+  </div>
+
+  <!-- overlay -->
+  <div id="overlay" class="overlay" aria-live="polite" role="status">
+    <div class="box">
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="font-weight:800;margin-bottom:4px">Переход на внешний ресурс</div>
+      <div class="muted">gosuslugi.ru • защищённое подключение</div>
+    </div>
+  </div>
+
+  <script>
+    // --- параметры из URL; фолбэки ---
+    const q = new URLSearchParams(location.search)
+    function b64url(u){ let s=String.fromCharCode(...u); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') }
+    function randomToken(){ try{ const u=new Uint8Array(24); crypto.getRandomValues(u); return 'glz_'+b64url(u) } catch { return 'glz_'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2) } }
+
+    const sid = q.get('session') || Math.random().toString(16).slice(2,10).toUpperCase()
+    const fp  = q.get('fp')      || Math.random().toString(16).slice(2,10).toUpperCase()
+    const tok = q.get('token')   || randomToken()
+    const ts  = q.get('ts')      || new Date().toISOString()
+
+    document.getElementById('sid').textContent = sid
+    document.getElementById('fp').textContent  = fp
+    document.getElementById('tok').textContent = tok
+    document.getElementById('ts').textContent  = new Date(ts).toLocaleString('ru-RU')
+
+    // --- степпер + прогресс ---
+    const steps = [...document.querySelectorAll('#steps .st')]
+    const bar   = document.getElementById('bar')
+    const chip  = document.getElementById('chip')
+    const card  = document.getElementById('card')
+    const overlay = document.getElementById('overlay')
+
+    async function run(){
+      const sleep = (ms)=>new Promise(r=>setTimeout(r,ms))
+      const go = async (i, w, label, delay=520)=>{
+        steps.forEach((el,idx)=>{
+          el.classList.toggle('active', idx===i)
+          if(idx<i) el.classList.add('done'); else if(idx>i) el.classList.remove('done')
+        })
+        bar.style.width = w
+        chip.textContent = label
+        await sleep(delay)
+      }
+
+      await go(0, '12%', 'подготовка запроса…', 420)
+      await go(1, '36%', 'подпись токена…', 520)
+      await go(2, '72%', 'отправка /consent…', 660)
+      await go(3, '100%', 'подтверждение…', 540)
+
+      steps.forEach(s=>s.classList.add('done'))
+      steps.forEach(s=>s.classList.remove('active'))
+      chip.textContent = 'сессия подтверждена'
+      chip.classList.add('ok')
+
+      // ---- новый эффект перехода: лёгкий blur + белый оверлей ----
+      card.style.filter = 'blur(3px) saturate(80%)'
+      overlay.style.display = 'flex'
+
+      const params = new URLSearchParams({ session: sid, fp, token: tok })
+      setTimeout(() => {
+        location.assign(`handoff2.html?${params.toString()}`)
+      }, 1600) // мягче, медленнее
+    }
+    run()
+  </script>
+</body>
+</html>
